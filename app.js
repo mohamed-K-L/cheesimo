@@ -25,7 +25,7 @@ const visites = (r) => vivant(D.visites).filter((v) => v.r === r).sort((a, b) =>
 function restos() {
   return vivant(D.restos).map((r) => {
     const v = visites(r.id), n = v.map((x) => note(x, crit())).filter((x) => x !== null), pl = D.plus[r.id] || {};
-    return { ...r, v, nb: v.length, moy: n.length ? Math.round(n.reduce((a, b) => a + b, 0) / n.length) : null, max: n.length ? Math.max(...n) : null, der: n[0] ?? null, tags: pl.tags || [], logo: pl.logo, aVoir: !pl.ok && moi() };
+    return { ...r, v, nb: v.length, moy: n.length ? Math.round(n.reduce((a, b) => a + b, 0) / n.length) : null, max: n.length ? Math.max(...n) : null, der: n[0] ?? null, tags: pl.tags || [], logo: pl.logo, aVoir: !pl.ok && moi(), vu: !!pl.ok && moi() };
   }).sort((a, b) => (b.moy ?? -1) - (a.moy ?? -1) || a.n.localeCompare(b.n, 'fr'));
 }
 const garder = (r) => (filtre.ff === 'tous' || !!r.ff === (filtre.ff === 'ff')) && (filtre.pays === 'tous' || r.p === filtre.pays) && (!filtre.tag || r.tags.includes(filtre.tag));
@@ -106,7 +106,7 @@ const photos = {
 };
 
 /* ---------- Morceaux ---------- */
-const logo = (r, x = '') => `<span class="lg ${x}"><span class="im" aria-hidden="true">${r.logo ? `<img alt="" src="data:image/svg+xml,${encodeURIComponent(r.logo).replace(/'/g, '%27')}">` : e((r.n || '?').trim()[0].toUpperCase())}</span>${r.aVoir ? '<i class="voir" role="img" aria-label="Pas encore vérifié"></i>' : ''}</span>`;
+const logo = (r, x = '') => `<span class="lg ${x}"><span class="im" aria-hidden="true">${r.logo ? `<img alt="" src="data:image/svg+xml,${encodeURIComponent(r.logo).replace(/'/g, '%27')}">` : e((r.n || '?').trim()[0].toUpperCase())}</span>${r.aVoir ? '<i class="voir" role="img" aria-label="Pas encore vérifié"></i>' : r.vu ? '<i class="voir vu" role="img" aria-label="Vérifié"></i>' : ''}</span>`;
 const lieuDe = (r) => r.c || PAYS[r.p] || '';
 /* Même enseigne dans deux pays : le pays s'ajoute au nom. */
 const nom = (r) => { const t = new Set(vivant(D.restos).filter((x) => x.n.toLowerCase() === (r.n || '').toLowerCase()).map((x) => x.p)); return e(r.n) + (t.size > 1 && r.p !== 'XX' ? ' ' + PAYS[r.p] : ''); };
