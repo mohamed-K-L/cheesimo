@@ -73,7 +73,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 .sans{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
 .mk{width:46px;height:46px;border-radius:50%;background:var(--bg);color:var(--text);border:2.5px solid var(--blue);font:700 16px Manrope,system-ui;display:grid;place-items:center;padding:0;box-shadow:0 4px 12px -3px rgba(20,30,70,.5)}
 html[data-theme=dark] .maplibregl-ctrl-attrib{background:rgba(16,20,31,.8);color:#f3f5fb}html[data-theme=dark] .maplibregl-ctrl-attrib a{color:#f3f5fb}.maplibregl-ctrl-attrib-button{cursor:pointer}
-.reg{padding:4px 16px}.reg .cr{display:grid;grid-template-columns:1fr 74px 44px;gap:8px;align-items:center;padding:7px 0}.reg input{min-height:44px;padding:8px 12px}.reg .cr input+input{text-align:center}
+.reg{padding:4px 16px}.reg .cr{display:grid;grid-template-columns:1fr 74px 44px;gap:8px;align-items:center;padding:7px 0}.reg input{min-height:44px;padding:8px 12px}.reg .cr input+input{text-align:center}.reg .cr .ind{grid-column:1/-1;margin-top:-6px;padding:4px 12px;border-color:transparent;background:none;box-shadow:none;color:var(--muted);text-align:left}
 .aide{font-size:14px;color:var(--sub);margin:8px 4px}
 #dit{position:fixed;z-index:9;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));translate:-50% 20px;opacity:0;padding:12px 20px;border-radius:99px;font-weight:600;font-size:14.5px;background:var(--text);color:var(--bg);transition:translate .3s cubic-bezier(.2,.8,.3,1),opacity .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}#dit.on{translate:-50% 0;opacity:1}
 main.entre{animation:entre .24s cubic-bezier(.2,.8,.3,1)}@keyframes entre{from{opacity:0;transform:translateY(8px)}}

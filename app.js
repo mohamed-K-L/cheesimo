@@ -172,7 +172,7 @@ const E = {
     return (connu ? `<div class="fiche">${logo({ ...connu, logo: D.plus[b.r]?.logo }, '')}<div><h1>${nom(connu)}</h1></div></div>`
       : `<div class="bloc g"><input id="qui" class="gros" list="lr" autocomplete="off" aria-label="Nom du resto" placeholder="Nom du resto" value="${e(b.nom)}"><datalist id="lr">${restos().map((r) => `<option value="${e(r.n + ', ' + lieuDe(r))}">`).join('')}</datalist>
         <input id="ville" list="lv" autocomplete="off" aria-label="Ville" placeholder="Ville" value="${e(b.c)}"><datalist id="lv">${Object.keys(VILLES).map((x) => `<option value="${x}">`).join('')}</datalist>${seg('bp', b.p, Object.entries(PAYS))}${seg('bff', b.ff ? 'ff' : 'autre', [['autre', 'Resto'], ['ff', 'Fast-food']])}</div>`)
-      + `<div class="notes g">${crit().filter((c) => c.w > 0 && !(c.id === 'fromage' && !b.i.includes('Fromage'))).map((c) => { const x = b.s[c.id]; return `<div class="n ${x === undefined ? 'nul' : ''}"><div><b>${e(c.n)}</b><output>${x === undefined ? '–' : String(x).replace('.', ',')}</output></div><input type="range" min="0" max="10" step="0.5" value="${x ?? 5}" style="--v:${(x ?? 0) * 10}%" data-c="${c.id}" aria-label="${e(c.n)} sur 10"></div>`; }).join('')}</div>`
+      + `<div class="notes g">${crit().filter((c) => c.w > 0 && !(c.id === 'fromage' && !b.i.includes('Fromage'))).map((c) => { const x = b.s[c.id]; return `<div class="n ${x === undefined ? 'nul' : ''}"><div><b>${e(c.n)}</b><small>${e(c.d || '')}</small><output>${x === undefined ? '–' : String(x).replace('.', ',')}</output></div><input type="range" min="0" max="10" step="0.5" value="${x ?? 5}" style="--v:${(x ?? 0) * 10}%" data-c="${c.id}" aria-label="${e(c.n)} sur 10"></div>`; }).join('')}</div>`
       + (plus ? `<div class="bloc g"><div class="puces">${prises.map((x) => `<button type="button" class="puce" data-in="${e(x)}" aria-pressed="${b.i.includes(x)}">${e(x)}</button>`).join('')}${page.dedans ? '' : `<button type="button" class="puce ico" data-f="dedans" aria-label="Autres ingrédients">${ICO.plus}</button>`}</div>
         ${seg('w', b.w, [['place', 'Sur place'], ['cmd', 'Commandé']])}
         <div class="deux"><input id="jour" type="date" aria-label="Jour" value="${b.d}"><input id="prix" inputmode="decimal" autocomplete="off" aria-label="Prix payé" placeholder="Prix" value="${e(b.eur)}"></div>
@@ -193,7 +193,7 @@ const E = {
       ${moi() ? `<h2>Critères et poids</h2><div class="reg g" id="cr">${crit().map(E.cr).join('')}</div><div class="rang"><button class="rond" data-f="plus" aria-label="Ajouter un critère">${ICO.plus}</button><button class="b p" data-f="crit">Enregistrer</button></div>${D.plus._lien ? '<button class="b l" data-f="inviter">Partager le lien invité</button>' : ''}<button class="b l" data-f="exporter">Exporter le carnet</button>` : ''}
       ${moi() && etat !== 'jeton' ? '<button class="b l s" data-f="sortir">Retirer l’accès de cet appareil</button>' : '<h2>Je suis Simo</h2><input id="jeton" type="password" autocomplete="off" aria-label="Jeton GitHub" placeholder="Jeton GitHub"><button class="b l p" data-f="jeton">Activer</button>'}`;
   },
-  cr: (c) => `<div class="cr" data-id="${e(c.id)}" data-d="${e(c.d)}"><input value="${e(c.n)}" aria-label="Nom du critère"><input inputmode="numeric" value="${c.w}" aria-label="Poids de ${e(c.n)}"><button class="rond" data-f="moins" aria-label="Retirer ${e(c.n)}">${ICO.moins}</button></div>`
+  cr: (c) => `<div class="cr" data-id="${e(c.id)}"><input value="${e(c.n)}" aria-label="Nom du critère"><input inputmode="numeric" value="${c.w}" aria-label="Poids de ${e(c.n)}"><button class="rond" data-f="moins" aria-label="Retirer ${e(c.n)}">${ICO.moins}</button><input class="ind" value="${e(c.d || '')}" placeholder="Indication" aria-label="Indication de ${e(c.n)}"></div>`
 };
 
 /* ---------- Navigation ---------- */
@@ -301,7 +301,7 @@ const F = {
   plus() { $('#cr').insertAdjacentHTML('beforeend', E.cr({ id: id(), n: '', d: '', w: 10 })); $('#cr').lastElementChild.firstElementChild.focus(); },
   moins(x) { x.closest('.cr').remove(); },
   crit() {
-    const l = [...document.querySelectorAll('.cr')].map((c) => { const [n, w] = c.querySelectorAll('input'); return { id: c.dataset.id, n: n.value.trim(), d: c.dataset.d, w: Math.min(100, Math.max(0, parseInt(w.value, 10) || 0)) }; }).filter((c) => c.n);
+    const l = [...document.querySelectorAll('.cr')].map((c) => { const [n, w, d] = c.querySelectorAll('input'); return { id: c.dataset.id, n: n.value.trim(), d: d.value.trim(), w: Math.min(100, Math.max(0, parseInt(w.value, 10) || 0)) }; }).filter((c) => c.n);
     if (!l.some((c) => c.w)) return dire('Garde au moins un critère.');
     D.crit = { l, m: Date.now() }; ranger(); ls.set('cs_sale', '1'); synchro(); dire('Critères enregistrés.');
   },
