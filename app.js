@@ -112,8 +112,11 @@ const lieuDe = (r) => r.c || PAYS[r.p] || '';
 const nom = (r) => { const t = new Set(vivant(D.restos).filter((x) => x.n.toLowerCase() === (r.n || '').toLowerCase()).map((x) => x.p)); return e(r.n) + (t.size > 1 && r.p !== 'XX' ? ' ' + PAYS[r.p] : ''); };
 const nb = (n) => n + (n > 1 ? ' visites' : ' visite');
 const jour = (d) => new Date(d + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: d.slice(0, 4) === String(new Date().getFullYear()) ? undefined : 'numeric' });
+/* Étoiles d'un resto, selon sa moyenne : 90 et plus 5, 80 4, 70 3, 60 2, 50 1, sous 50 une étoile fissurée. */
+const ETOILE = '<path d="M12.00 3.00L14.65 8.96L21.13 9.63L16.28 13.99L17.64 20.37L12.00 17.10L6.36 20.37L7.72 13.99L2.87 9.63L9.35 8.96Z"/>';
+const etoiles = (n) => { if (n === null || n === undefined) return ''; const k = n >= 90 ? 5 : n >= 80 ? 4 : n >= 70 ? 3 : n >= 60 ? 2 : 1, f = n < 50; return `<span class="et" role="img" aria-label="${f ? 'Une étoile fissurée' : k + (k > 1 ? ' étoiles' : ' étoile') + ' sur 5'}">${f ? SVG(ETOILE + '<path class="fis" d="M11.4 0.5L10.4 8.6L13.9 11.2L10 15.4L12.6 22.5"/>') : SVG(ETOILE).repeat(k)}</span>`; };
 const tags = (r) => r.tags.length ? `<span>${r.tags.map((t) => `<span class="mention">${e(t)}</span>`).join('')}</span>` : '';
-const ligne = (r) => `<button class="r g" data-va="resto" data-id="${r.id}">${logo(r)}<div><b>${nom(r)}</b><small>${e(lieuDe(r))}, ${nb(r.nb)}</small>${tags(r)}</div><strong>${r.moy ?? '–'}</strong></button>`;
+const ligne = (r) => `<button class="r g" data-va="resto" data-id="${r.id}">${logo(r)}<div><b>${nom(r)}</b><small>${e(lieuDe(r))}, ${nb(r.nb)}</small>${etoiles(r.moy)}${tags(r)}</div><strong>${r.moy ?? '–'}</strong></button>`;
 const seg = (nom, val, o) => `<div class="seg" role="group">${o.map(([v, t]) => `<button type="button" data-seg="${nom}" data-v="${v}" aria-pressed="${v === val}">${t}</button>`).join('')}</div>`;
 const filtres = () => {
   const r = restos(), t = [...new Set(r.flatMap((x) => x.tags))].sort(), p = new Set(r.map((x) => x.p));
@@ -132,13 +135,13 @@ const E = {
     const tout = restos(), l = tout.filter(garder);
     if (!tout.length) return `<div class="vide"><img src="icone.svg" alt=""><h1>${moi() ? 'Ton premier burger ?' : 'Rien pour le moment'}</h1></div>`;
     const u = l[0];
-    return (u && u.moy !== null ? `<button class="une g" data-va="resto" data-id="${u.id}"><small>Meilleur burger</small><strong>${u.moy}</strong><b>${nom(u)}</b><small>${e(lieuDe(u))}, ${nb(u.nb)}</small>${tags(u)}</button>` : '')
+    return (u && u.moy !== null ? `<button class="une g" data-va="resto" data-id="${u.id}"><small>Meilleur burger</small><strong>${u.moy}</strong><b>${nom(u)}</b><small>${e(lieuDe(u))}, ${nb(u.nb)}</small>${etoiles(u.moy)}${tags(u)}</button>` : '')
       + filtres() + `<div class="liste">${l.slice(u && u.moy !== null ? 1 : 0).map(ligne).join('')}${l.length ? '' : '<p class="aide">Aucun resto avec ce filtre.</p>'}</div>`;
   },
   carte: () => `<div id="carte"><div class="sans">La carte demande du réseau.</div></div>${filtres()}<div class="liste">${restos().filter(garder).map(ligne).join('') || '<p class="aide">Aucun resto avec ce filtre.</p>'}</div>`,
   resto() {
     const r = restos().find((x) => x.id === page.id); if (!r) return E.carnet();
-    return `<div class="fiche">${logo(r, 'xl')}<div><h1>${nom(r)}</h1><small>${e(lieuDe(r))}${r.ff ? ', fast-food' : ''}</small><br>${tags(r)}</div></div>
+    return `<div class="fiche">${logo(r, 'xl')}<div><h1>${nom(r)}</h1><small>${e(lieuDe(r))}${r.ff ? ', fast-food' : ''}</small>${etoiles(r.moy)}${tags(r)}</div></div>
       <dl class="trois g"><div><dt>Moyenne</dt><dd>${r.moy ?? '–'}</dd></div><div><dt>Meilleure</dt><dd>${r.max ?? '–'}</dd></div><div><dt>Dernière</dt><dd>${r.der ?? '–'}</dd></div></dl>
       <div class="liste">${r.v.map((v) => `<button class="r g" style="padding-left:18px" data-va="visite" data-id="${v.id}"><div><b>${jour(v.d)}</b><small>${v.w === 'cmd' ? 'Commandé' : 'Sur place'}</small></div><strong>${note(v, crit()) ?? '–'}</strong></button>`).join('')}</div>`;
   },
